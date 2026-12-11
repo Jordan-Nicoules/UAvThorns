@@ -5,6 +5,12 @@
 # x = -4 (t > 0.75). Target 1 tracks it with an affine adjustment
 # loc = 2*target + 1, and target 2 tracks its opposite, loc = -target. Since
 # the source moves, both derived locations change over time.
+# For each, one coordinate is kept fixed, to check that the transformation
+# is not applied in this case.
+#
+# The test exercises the dynamic switching between the two modes,
+# and their mutual exclusion, with target 3. It verifies that they are not
+# applied in 'surface to tracker' mode.
 
 ActiveThorns = "
   ADMBase
@@ -115,57 +121,129 @@ SphericalSurface::nphi                [0] = 20
 SphericalSurface::nghoststheta        [0] = 2
 SphericalSurface::nghostsphi          [0] = 2
 
+SphericalSurface::set_spherical       [0] = yes
+SphericalSurface::radius              [0] = 1.0
+SphericalSurface::origin_x            [0] = 0.5
+SphericalSurface::origin_y            [0] = -1.67
+SphericalSurface::origin_z            [0] = 4.2
+
 # Target tracking
 #------------------------------------------------------------------------------
 
 # Target 0: follows the value carrier target 5, which triggers set to 3, then
-# 7 (t > 0.25) and -4 (t > 0.75). Targets 1 and 2 follow it.
+#           7 (t > 0.25) and -4 (t > 0.75). Targets 1 and 2 follow it.
 TargetTracker::track                          [0] = yes
 TargetTracker::initial_x                      [0] = 3.0
-TargetTracker::target_x                       [0] = "TargetTracker::target_loc_x[5]"
+TargetTracker::initial_y                      [0] = 2.0
+TargetTracker::initial_z                      [0] = 1.0
+TargetTracker::target_x                       [0] = "TargetTracker::target_loc_x[9]"
 
 # Target 1: affine adjustment of target 0: loc = 2*x + 1
+#           fixed z to check adjustment is not applied
 TargetTracker::track                          [1] = yes
 TargetTracker::target_x                       [1] = "TargetTracker::target_loc_x[0]"
 TargetTracker::target_y                       [1] = "TargetTracker::target_loc_y[0]"
-TargetTracker::target_z                       [1] = "TargetTracker::target_loc_z[0]"
+TargetTracker::target_z                       [1] = ""
+TargetTracker::initial_z                      [1] =-6.0
 TargetTracker::tracker_adjust                 [1] = yes
 TargetTracker::tracker_x_adjust_factor        [1] = 2.0
 TargetTracker::tracker_x_adjust_origin        [1] = 1.0
+TargetTracker::tracker_z_adjust_factor        [1] =-2.0
+TargetTracker::tracker_z_adjust_origin        [1] =-1.0
 
 # Target 2: track the opposite of target 0
+#           fixed y to check opposite is not applied
 TargetTracker::track                          [2] = yes
 TargetTracker::target_x                       [2] = "TargetTracker::target_loc_x[0]"
-TargetTracker::target_y                       [2] = "TargetTracker::target_loc_y[0]"
+TargetTracker::target_y                       [2] = ""
 TargetTracker::target_z                       [2] = "TargetTracker::target_loc_z[0]"
+TargetTracker::initial_y                      [2] = 5.0
 TargetTracker::track_opposite                 [2] = yes
 
-# Target 5: untracked value carrier, driven by the triggers below.
-TargetTracker::track                          [5] = no
-TargetTracker::initial_x                      [5] = 3.0
+# Target 3: check that the dynamic switching works (with Triggers), and that
+#           the two modes are mutually exclusive.
+TargetTracker::track                          [3] = yes
+TargetTracker::target_x                       [3] = "TargetTracker::target_loc_x[0]"
+TargetTracker::target_y                       [3] = "TargetTracker::target_loc_y[0]"
+TargetTracker::target_z                       [3] = "TargetTracker::target_loc_z[0]"
+TargetTracker::track_opposite                 [3] = no
+TargetTracker::tracker_adjust                 [3] = yes
+TargetTracker::tracker_y_adjust_factor        [3] = 2.0
+TargetTracker::tracker_z_adjust_origin        [3] = 1.0
+
+# Target 4: check that the adjustment/opposite is not applied in 
+#           'surface to tracker' mode.
+TargetTracker::track                          [4] = yes
+TargetTracker::loc_from_surface_mode          [4] = yes
+TargetTracker::which_surface_to_store_info    [4] = 0
+TargetTracker::track_opposite                 [4] = yes
+TargetTracker::tracker_adjust                 [4] = no
+TargetTracker::tracker_z_adjust_factor        [4] = 2.0
+TargetTracker::tracker_y_adjust_origin        [4] = 1.0
+
+# Target 9: untracked value carrier, driven by the triggers below.
+TargetTracker::track                          [9] = no
+TargetTracker::initial_x                      [9] = 3.0
 
 TargetTracker::verbose                             = yes
 
-# Make target 0 move by writing literal values into the carrier target 5.
-# Both conditions stay true after they fire; triggers are applied in index
-# order, so the last one wins.
-Trigger::Trigger_Number                       = 2
+# Make target 0 move by writing literal values into the carrier target 9.
+# WARNING: This is not the standard usage of TargetTracker, but moving fixed
+# targets also isn't. See com_empty_guard.par for a more intended usage of the
+# value carrier. We rely on this trick to keep the test lightweight.
+# Note that in realistic settings, the auxiliary target would need to be
+# placed first, as the locations are updated in order of the target index.
+# Here, it is enough to have Triggers run before TargetTracker.
+Trigger::Trigger_Number                       = 5
 
+# Manually change location of auxiliary target 9
 Trigger::Trigger_Checked_Variable         [0] = "Trigger::trigger_cctk_time"
 Trigger::Trigger_Relation                 [0] = ">"
 Trigger::Trigger_Checked_Value            [0] = 0.25
 Trigger::Trigger_Reaction                 [0] = "steerscalar"
-Trigger::Trigger_Steered_Scalar           [0] = "TargetTracker::target_loc_x[5]"
+Trigger::Trigger_Steered_Scalar           [0] = "TargetTracker::target_loc_x[9]"
 Trigger::Trigger_Steered_Scalar_Index     [0] = 0
 Trigger::Trigger_Steered_Scalar_Value     [0] = "7"
+Trigger::Trigger_Once                     [0] = 1
 
 Trigger::Trigger_Checked_Variable         [1] = "Trigger::trigger_cctk_time"
 Trigger::Trigger_Relation                 [1] = ">"
 Trigger::Trigger_Checked_Value            [1] = 0.75
 Trigger::Trigger_Reaction                 [1] = "steerscalar"
-Trigger::Trigger_Steered_Scalar           [1] = "TargetTracker::target_loc_x[5]"
+Trigger::Trigger_Steered_Scalar           [1] = "TargetTracker::target_loc_x[9]"
 Trigger::Trigger_Steered_Scalar_Index     [1] = 0
 Trigger::Trigger_Steered_Scalar_Value     [1] = "-4"
+Trigger::Trigger_Once                     [1] = 1
+
+# Dynamically switch between the two modes for target 3
+Trigger::Trigger_Checked_Variable         [2] = "Trigger::trigger_cctk_time"
+Trigger::Trigger_Relation                 [2] = ">"
+Trigger::Trigger_Checked_Value            [2] = 0.5
+Trigger::Trigger_Reaction                 [2] = "steerparam"
+Trigger::Trigger_Steered_Parameter_Thorn  [2] = "TargetTracker"
+Trigger::Trigger_Steered_Parameter_Name   [2] = "track_opposite[3]"
+Trigger::Trigger_Steered_Parameter_Value  [2] = "yes"
+Trigger::Trigger_Once                     [2] = 1
+
+Trigger::Trigger_Checked_Variable         [3] = "Trigger::trigger_cctk_time"
+Trigger::Trigger_Relation                 [3] = ">"
+Trigger::Trigger_Checked_Value            [3] = 1
+Trigger::Trigger_Reaction                 [3] = "steerparam"
+Trigger::Trigger_Steered_Parameter_Thorn  [3] = "TargetTracker"
+Trigger::Trigger_Steered_Parameter_Name   [3] = "tracker_adjust[3]"
+Trigger::Trigger_Steered_Parameter_Value  [3] = "yes"
+Trigger::Trigger_Once                     [3] = 1
+
+# Check that the adjustment is not applied in 'surface to tracker' mode
+# for target 4
+Trigger::Trigger_Checked_Variable         [4] = "Trigger::trigger_cctk_time"
+Trigger::Trigger_Relation                 [4] = ">"
+Trigger::Trigger_Checked_Value            [4] = 0.75
+Trigger::Trigger_Reaction                 [4] = "steerparam"
+Trigger::Trigger_Steered_Parameter_Thorn  [4] = "TargetTracker"
+Trigger::Trigger_Steered_Parameter_Name   [4] = "tracker_adjust[4]"
+Trigger::Trigger_Steered_Parameter_Value  [4] = "yes"
+Trigger::Trigger_Once                     [4] = 1
 
 # Output
 #------------------------------------------------------------------------------
@@ -181,6 +259,7 @@ IOASCII::out0D_point_x       = 4.0
 IOASCII::out0D_point_y       = 4.0
 IOASCII::out0D_vars          = "
   TargetTracker::target_loc
+  TargetTracker::trackers_flags
 "
 
 # Run termination

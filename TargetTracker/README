@@ -220,10 +220,13 @@ Tests
 A small testsuite is provided in `test/` (run with e.g.
 `make <config>-testsuite`). It uses standard ET thorns only (plus the matter
 scalar field of `Scalar/Scalar*`, evolved with `ScalarEvolve` on a static exact
-flat metric), so that the expected values are known analytically:
+flat metric):
 
   - `track_adjust_opposite`: affine adjustment (`tracker_adjust`) and
-    tracking the opposite (`track_opposite`) of a moving target.
+    tracking the opposite (`track_opposite`) of a moving target. Checks
+    that this isn't applied to fixed targets and in 'surface to tracker' mode.
+    Checks that the adjustment and the opposite mode are mutually exclusive,
+    and their behavior under dynamic activation/deactivation.
   - `track_surface_roundtrip`: a surface handover, as when a horizon forms: a
     tracker following a grid scalar writes a surface, then a second tracker is
     activated and takes the surface over, while the first one switches to
@@ -240,16 +243,20 @@ flat metric), so that the expected values are known analytically:
     the `util/check_restriction` postprocessor; also exercises `com_every > 1`.
   - `com_empty_guard`: a region that contains matter and is then moved to an
     empty region; the code keeps the previously computed values (not the
-    initial ones) and warns (no NaN/inf). A mirror tracker follows the frozen
-    CoM and keeps computing its own.
+    initial ones) and warns (no NaN/inf). A fiducial unmoved target checks
+    that the values are supposed to continue changing.
   - `com_self_tracking`: a tracker that follows the (restricted) center of
-    mass it computes; the window converges over a few passes, exercising the
-    feedback loop and the one-pass lag.
+    mass it computes; because the system evolves, it does not exercise the 
+    one-pass lag unequivocally.
   - `com_symmetry_bitant`: a constant scalar on a bitant `z >= 0` box with
     `com_symmetry = "bitant_z"`; the resulting mass and center of mass agree
     with the full-box `com_symmetry = "none"` values.
-  - `com_recover_tracker`: recovers from a committed checkpoint and checks
+  - `tracker_recovery`: recovers from a committed checkpoint and checks
     the continuation of the trackers and of `force_params_at_recovery`.
+    It tests changes in the parameter file with both `force_params_at_recovery`
+    true and false.
+    The fiducial data are included in the tarball along with the checkpoint.
+    Follow instructions in the parameter file to regenerate the checkpoint.
 
 `Trigger` is used to drive the tests: it can steer `target_*` (to another
 grid-scalar name, to "", or to an invalid name), `track`,
@@ -263,7 +270,9 @@ punctures) would be much heavier and is not part of the unit tests.
 
 Note: `target_*` is validated as a grid-scalar *name* (or ""), so a literal
 value cannot be steered into it; that is why the `steerscalar` trick is used
-to make a target move.
+to make a target move. Moving (fixed) targets this way is not the intended
+use of the thorn, but it is useful for testing. See warning in 
+`test/track_adjust_opposite.par`.
 
 Note that the CoM calculation lags the tracking by one pass: the CoM group
 runs before `TargetTracker_SetSurfaces`, so it uses the `target_loc` from the
@@ -321,5 +330,5 @@ Known limitations
     makes recovery work. This is a driver/configuration issue, not a
     TargetTracker one, and it is reproducible with the plain
     `Scalar/ScalarEvolve/test/SF_constantID_test.par` parameter file (no
-    TargetTracker active). The `com_recover_tracker` test sets
+    TargetTracker active). The `tracker_recovery` test sets
     `Carpet::max_timelevels` explicitly for this reason.

@@ -127,28 +127,27 @@ SphericalSurface::nghostsphi          [0] = 2
 #
 # Target 0: fixed at (2,0,0), writes its location into surface 0. At t > 0.25 a
 # trigger switches it to 'surface to tracker' mode: it stops writing surface 0
-# and follows it from then on.
+# and follows it from then on. Because it is placed before target 1, the
+# value change happens at the following pass.
 TargetTracker::track                          [0] = yes
 TargetTracker::initial_x                      [0] = 2.0
 TargetTracker::initial_y                      [0] = 0.0
 TargetTracker::initial_z                      [0] = 0.0
 TargetTracker::which_surface_to_store_info    [0] = 0
 
-# Target 1: inactive and parked at (9,0,0) until t > 0.25, when a trigger
-# activates it. It then tracks the value carrier target 5 and writes surface 0,
-# taking over from target 0.
+# Target 1: inactive and parked at (5,0,0) until t > 0.25, when a trigger
+# activates it. It then writes surface 0, taking over from target 0.
+# Movement is emulated by a trigger at t > 0.75, when we make it track
+# target 5.
 TargetTracker::track                          [1] = no
-TargetTracker::initial_x                      [1] = 9.0
+TargetTracker::initial_x                      [1] = 5.0
 TargetTracker::initial_y                      [1] = 0.0
 TargetTracker::initial_z                      [1] = 0.0
-TargetTracker::target_x                       [1] = "TargetTracker::target_loc_x[5]"
-TargetTracker::target_y                       [1] = "TargetTracker::target_loc_y[5]"
-TargetTracker::target_z                       [1] = "TargetTracker::target_loc_z[5]"
 TargetTracker::which_surface_to_store_info    [1] = 0
 
 # Target 5: untracked value carrier, driven by the triggers below.
-TargetTracker::track                          [5] = no
-TargetTracker::initial_x                      [5] = 5.0
+TargetTracker::track                          [5] = yes
+TargetTracker::initial_x                      [5] = 7.0
 TargetTracker::initial_y                      [5] = 0.0
 TargetTracker::initial_z                      [5] = 0.0
 
@@ -178,10 +177,10 @@ Trigger::Trigger_Steered_Parameter_Value  [1] = "yes"
 Trigger::Trigger_Checked_Variable         [2] = "Trigger::trigger_cctk_time"
 Trigger::Trigger_Relation                 [2] = ">"
 Trigger::Trigger_Checked_Value            [2] = 0.75
-Trigger::Trigger_Reaction                 [2] = "steerscalar"
-Trigger::Trigger_Steered_Scalar           [2] = "TargetTracker::target_loc_x[5]"
-Trigger::Trigger_Steered_Scalar_Index     [2] = 0
-Trigger::Trigger_Steered_Scalar_Value     [2] = "7"
+Trigger::Trigger_Reaction                 [2] = "steerparam"
+Trigger::Trigger_Steered_Parameter_Thorn  [2] = "TargetTracker"
+Trigger::Trigger_Steered_Parameter_Name   [2] = "target_x[1]"
+Trigger::Trigger_Steered_Parameter_Value  [2] = "TargetTracker::target_loc_x[5]"
 
 # Output
 #------------------------------------------------------------------------------

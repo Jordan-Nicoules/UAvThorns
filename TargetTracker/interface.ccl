@@ -7,17 +7,26 @@ USES INCLUDE: SpaceMask.h
 
 private:
 
-CCTK_INT is_tracked[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to reflect parameter track (for recovery)"
+CCTK_INT trackers_flags[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"'
+{
+  # Flag to reflect parameter track
+  is_tracked
 
-CCTK_INT is_active[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to know which tracker is active"
+  # Flag to know which tracker is active (no single parameter directly associated)
+  is_active
 
-CCTK_INT is_loc_from_surface[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to know which tracker gets its location from a surface"
+  # Flag to know which tracker gets its location from a surface (reflects parameter loc_from_surface_mode)
+  is_loc_from_surface
 
-CCTK_INT is_opposite[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to know which tracker tracks the opposite of a target"
+  # Flag to know which tracker tracks the opposite of a target (reflects parameter track_opposite)
+  is_opposite
 
-CCTK_INT is_adjusted[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to know which tracker applies the adjustment to the tracked location"
+  # Flag to know which tracker applies the adjustment to the tracked location (reflects parameter tracker_adjust)
+  is_adjusted
 
-CCTK_INT is_com_computed[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"' "Flag to know for which target the center of mass is computed (reflects parameter compute_com, for recovery)"
+  # Flag to know for which target the center of mass is computed (reflects parameter compute_com)
+  is_com_computed
+} "Internal per-tracker flags. They serve mainly to reflect the parameters that are always steerable and check if they change. As such, they are also useful at recovery."
 
 CCTK_REAL target_loc[nmax_targets] type=scalar timelevels=1 tags='checkpoint="yes"'
 {

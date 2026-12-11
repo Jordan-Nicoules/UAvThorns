@@ -155,7 +155,7 @@ TargetTracker::initial_x                      [3] = -9.0
 TargetTracker::target_x                       [3] = "TargetTracker::target_loc_x[0]"
 TargetTracker::track_every                    [3] = 2
 
-# Target 4: steered from 'track = yes' to 'track = no' at t > 0.6
+# Target 4: steered from 'track = yes' to 'track = no' at t > 0.5
 # (iteration 3), so it freezes at the value it had at iteration 2 (2).
 TargetTracker::track                          [4] = yes
 TargetTracker::initial_x                      [4] = -7.0
@@ -201,16 +201,19 @@ TargetTracker::verbose                             = yes
 #   target 6: -13 -13 -13  3  3  3  3   (track steered on at iteration 3)
 #   target 7: -11 -11 -11  3  3  3  3   (fixed, then steered onto x0)
 #   target 8: 1  1  2  3  3   (run terminates at iteration 5)
+#
+# Outputting flags allows to disambiguate targets with the same locations.
 
 # Drive the value carrier, and steer the targets.
 Trigger::Trigger_Number                       = 7
 
+# WARNING: This is not the standard usage of TargetTracker, but moving fixed
+# targets also isn't (see warning in track_adjust_opposite.par).
 Trigger::Trigger_Checked_Variable         [0] = "Trigger::trigger_cctk_time"
 Trigger::Trigger_Relation                 [0] = ">"
 Trigger::Trigger_Checked_Value            [0] = 0.25
 Trigger::Trigger_Reaction                 [0] = "steerscalar"
 Trigger::Trigger_Steered_Scalar           [0] = "TargetTracker::target_loc_x[0]"
-Trigger::Trigger_Steered_Scalar_Index     [0] = 0
 Trigger::Trigger_Steered_Scalar_Value     [0] = "2"
 
 Trigger::Trigger_Checked_Variable         [1] = "Trigger::trigger_cctk_time"
@@ -218,7 +221,6 @@ Trigger::Trigger_Relation                 [1] = ">"
 Trigger::Trigger_Checked_Value            [1] = 0.5
 Trigger::Trigger_Reaction                 [1] = "steerscalar"
 Trigger::Trigger_Steered_Scalar           [1] = "TargetTracker::target_loc_x[0]"
-Trigger::Trigger_Steered_Scalar_Index     [1] = 0
 Trigger::Trigger_Steered_Scalar_Value     [1] = "3"
 
 Trigger::Trigger_Checked_Variable         [2] = "Trigger::trigger_cctk_time"
@@ -275,6 +277,7 @@ IOASCII::out0D_point_x       = 4.0
 IOASCII::out0D_point_y       = 4.0
 IOASCII::out0D_vars          = "
   TargetTracker::target_loc
+  TargetTracker::trackers_flags
 "
 
 # Run termination

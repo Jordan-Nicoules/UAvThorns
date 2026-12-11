@@ -1,11 +1,6 @@
 # Schedule definitions for thorn TargetTracker
 
-storage: is_tracked[1]
-storage: is_active[1]
-storage: is_loc_from_surface[1]
-storage: is_opposite[1]
-storage: is_adjusted[1]
-storage: is_com_computed[1]
+storage: trackers_flags[1]
 storage: target_loc[1]
 storage: target_ids[1]
 storage: adj_fac[1]
