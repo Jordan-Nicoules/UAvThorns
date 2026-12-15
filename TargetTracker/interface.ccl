@@ -60,6 +60,10 @@ CCTK_INT is_multipatch type=scalar timelevels=1 tags='checkpoint="no"' "Flag to 
 
 CCTK_INT use_volume_form type=scalar timelevels=1 tags='checkpoint="no"' "Flag to know if we can use the volume form from the multipatch grid."
 
+CCTK_INT excision_mask_type type=scalar timelevels=1 tags='checkpoint="no"' "Bitmask for the 'mask' type used by horizon excision."
+
+CCTK_INT excision_mask_outside_state type=scalar timelevels=1 tags='checkpoint="no"' "Bitmask for the 'outside' state used by horizon excision."
+
 CCTK_REAL com_sym_factors type=scalar timelevels=1 tags='checkpoint="no"'
 {
   sym_factor_drho

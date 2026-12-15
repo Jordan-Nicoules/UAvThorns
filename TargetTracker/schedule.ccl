@@ -15,6 +15,17 @@ storage: unrestricted_com_highest_index[1]
 storage: com_integrand[1]
 # Integrated quantities
 storage: target_com[1]
+# Excision of the horizon
+if (excise_horizon)
+{
+  storage: excision_mask_type[1]
+  storage: excision_mask_outside_state[1]
+  schedule TargetTracker_RegisterMask at STARTUP
+  {
+    LANG: C
+    OPTIONS: global
+  } "Register the mask type used for horizon excision"
+}
 
 schedule TargetTracker_ParamCheck AT PARAMCHECK
 {

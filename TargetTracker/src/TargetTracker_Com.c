@@ -20,6 +20,28 @@
 
 
 ///////////////////////////////////////////////////////////////////////////////
+// Register the modern mask type used with AHFinderDirect
+///////////////////////////////////////////////////////////////////////////////
+
+int TargetTracker_RegisterMask(void) {
+    if (SpaceMask_GetStateBits("mask", "outside") >= 0) {
+        return 0;
+    }
+
+    if (SpaceMask_GetTypeBits("mask") != 0) {
+        CCTK_ERROR("The 'mask' type is already registered, but it has no 'outside' state.");
+    }
+
+    const char *state_list[3] = {"inside", "buffer", "outside"};
+    const CCTK_INT ierr = SpaceMask_RegisterType("mask", 3, state_list);
+    if (ierr) {
+        CCTK_WARN(0, "Failed to register the 'mask' type with SpaceMask.");
+    }
+    return 0;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
 // Initialization of common flags and quantities for the center of mass calculation
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -31,6 +53,16 @@ void TargetTracker_InitializeComFlags(CCTK_ARGUMENTS) {
     *com_counter = 0;
     // Initialize the flag to -1 for sanity.
     *unrestricted_com_highest_index = -1;
+    // Auxiliaries for excision
+    if (excise_horizon) {
+        *excision_mask_type = SpaceMask_GetTypeBits("mask");
+        *excision_mask_outside_state =
+            SpaceMask_GetStateBits("mask", "outside");
+        if (*excision_mask_type == 0 ||
+            *excision_mask_outside_state < 0) {
+            CCTK_ERROR("Excising horizons requires a registered 'mask' type with an 'outside' state.");
+        }
+    }
 
     // -------------------------------
     // MULTIPATCH
@@ -185,25 +217,6 @@ void TargetTracker_ComIntegrand(CCTK_ARGUMENTS) {
     }
 
 
-    // Get the mask type and state bits if we need to excise the horizon
-
-    CCTK_INT type_bits     = -1;
-    CCTK_INT state_outside = -1;
-
-    if (excise_horizon) {
-        type_bits     = SpaceMask_GetTypeBits("mask");
-        state_outside = SpaceMask_GetStateBits("mask", "outside");
-
-        if (type_bits < 0) {
-            CCTK_ERROR("Thorn AHFinderDirect (or a similar thorn setting the mask) not activated, but excise_horizon requires it.");
-        }
-
-        if (state_outside < 0) {
-            CCTK_ERROR("Error in obtaining the 'outside' state bits of the mask from SpaceMask.");
-        }
-    }
-
-
     // Volume element: with multipatch we need to multiply by the volume form,
     // else just use the standard Cartesian one
 
@@ -274,10 +287,15 @@ void TargetTracker_ComIntegrand(CCTK_ARGUMENTS) {
         // ----- Excision -----
         // Checking if inside the horizon, if asking for it to be excised
         // No need to compute the rest if inside the horizon
+        // The mask type and state are set in TargetTracker_InitializeComFlags
 
         int docalc = 1;
         if (excise_horizon) {
-            docalc = SpaceMask_CheckState(space_mask, ind, "mask", "outside");
+            docalc = SpaceMask_CheckStateBits(
+                space_mask,
+                ind,
+                *excision_mask_type,
+                *excision_mask_outside_state);
         }
 
         // ----- Volume restriction -----

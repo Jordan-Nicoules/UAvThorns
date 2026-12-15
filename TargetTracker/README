@@ -219,8 +219,8 @@ Tests
 
 A small testsuite is provided in `test/` (run with e.g.
 `make <config>-testsuite`). It uses standard ET thorns only (plus the matter
-scalar field of `Scalar/Scalar*`, evolved with `ScalarEvolve` on a static exact
-flat metric):
+scalar field of `Scalar/Scalar*`; some tests evolve it with `ScalarEvolve`,
+including flat-metric and Kerr-Schild configurations):
 
   - `track_adjust_opposite`: affine adjustment (`tracker_adjust`) and
     tracking the opposite (`track_opposite`) of a moving target. Checks
@@ -251,6 +251,10 @@ flat metric):
   - `com_symmetry_bitant`: a constant scalar on a bitant `z >= 0` box with
     `com_symmetry = "bitant_z"`; the resulting mass and center of mass agree
     with the full-box `com_symmetry = "none"` values.
+  - `com_excise_horizon`: Kerr-Schild vacuum initial data with a standard
+    AHFinderDirect mask and a constant scalar. It exercises both a global
+    horizon-excised CoM and a restricted CoM whose sphere intersects the
+    horizon.
   - `tracker_recovery`: recovers from a committed checkpoint and checks
     the continuation of the trackers and of `force_params_at_recovery`.
     It tests changes in the parameter file with both `force_params_at_recovery`
@@ -282,16 +286,6 @@ itself evolves, so the masses also change slightly from pass to pass).
 
 Reference output is `CarpetIOASCII` 0D data, compared with a relative tolerance
 of 1e-10 (comment/header lines are ignored by the test framework).
-
-Not covered by the testsuite:
-
-  - `excise_horizon`: it needs a `SpaceMask` "mask"/"outside" mask. Among the
-    standard ET thorns, only `AHFinderDirect` registers that mask type/state
-    (`GRHydro` only reads/writes its own excision mask), so a cheap test would
-    require either a helper thorn or a BH initial-data/evolution configuration
-    (e.g. a wave on a Kerr-Schild background from the Gallery). It was verified
-    manually against `UAv_Analysis` in excised HairyBH runs.
-
 
 Known limitations
 -----------------
