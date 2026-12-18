@@ -3,6 +3,7 @@ Thorn Author(s)     : Jordan Nicoules
                       Miguel Zilhão
 Thorn Maintainer(s) : Jordan Nicoules
                       Miguel Zilhão
+Licence             : GPLv3 or later
 --------------------------------------------------------------------------
 
 Purpose of the thorn:
@@ -19,6 +20,8 @@ default, see `nmax_targets`), in the style of `SphericalSurface`.
 
 It is inspired by various thorns from the Einstein Toolkit and outside it,
 including `UAv_Analysis`, `NSTracker`, and `VolumeIntegrals_GRMHD`.
+This is an independently written implementation, based on and informed 
+by the aforementioned open-source components, not a clean-room implementation.
 
 
 Tracking targets
@@ -77,6 +80,9 @@ tracking the mirror of a puncture in a symmetry run):
 
 Self-contained center of mass
 -----------------------------
+
+> The center-of-mass implementation is an independent C implementation of the Eulerian-density and (x\rho,dV)-integral method developed in `UAv_Analysis`. It follows `UAv_Analysis`'s integrand and symmetry conventions, where applicable.
+> It uses the shared-grid-function and pointer strategy demonstrated by `VolumeIntegrals_GRMHD`; the implementation is independent. `VolumeIntegrals_GRMHD` is distributed under the BSD 2-Clause license.
 
 For each target with `compute_com[i] = yes`, TargetTracker computes the
 center of mass of the matter distribution,
